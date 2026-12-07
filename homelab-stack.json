@@ -1,78 +1,77 @@
 {
-  "version": 14,
+  "$schema": "https://homelab-ngx.com/schema/stack-1.json",
+  "version": "1.0",
   "name": "torrent",
   "nixpkgs": "nixos-unstable",
   "icon": "qbittorrent",
-  "routes": [
+  "services": [
+    { "unit": "vpn.service", "label": "VPN", "icon": "wireguard", "required": true },
+    { "unit": "qbittorrent.service", "label": "qBittorrent", "package": "config.services.qbittorrent.package" },
+    { "unit": "qui.service", "label": "qui", "package": "config.services.qui.package", "needs": ["qbittorrent.service"] },
+    { "unit": "transmission.service", "label": "Transmission", "package": "config.services.transmission.package" },
     {
-      "host": "qui",
-      "port": 7476
-    },
-    {
-      "host": "transmission",
-      "port": 9091
-    },
-    {
-      "host": "deluge",
-      "port": 8112
+      "unit": "deluged.service",
+      "label": "Deluge",
+      "icon": "deluge",
+      "package": "config.services.deluge.package",
+      "with": ["delugeweb.service"]
     }
   ],
+  "grants": {
+    "routes": [
+      { "host": "qui", "port": 7476 },
+      { "host": "transmission", "port": 9091 },
+      { "host": "deluge", "port": 8112 }
+    ]
+  },
   "variables": [
     {
       "name": "MEDIA_DIR",
       "kind": "path",
-      "description": "The media tree, the same folder your Sonarr and Radarr stack mounts, so imports hardlink. Each client saves to its own folder in it: qbittorrent/, transmission/ and deluge/. Its group becomes the stack's media group, which every client uses.",
       "required": true,
       "mount": "/pool/media",
-      "group": "media"
+      "group": "media",
+      "description": "The media tree, the same folder your Sonarr and Radarr stack mounts, so imports hardlink. Each client saves to its own folder in it: qbittorrent/, transmission/ and deluge/. Its group becomes the stack's media group, which every client uses."
     },
     {
       "name": "VPN_PRIVATE_KEY",
       "kind": "secret",
-      "description": "The WireGuard private key from your VPN provider's config (its PrivateKey line).",
-      "required": true
+      "required": true,
+      "description": "The WireGuard private key from your VPN provider's config (its PrivateKey line)."
     },
     {
       "name": "VPN_ADDRESS",
       "kind": "env",
-      "description": "The tunnel address from the provider's config (Address), such as 10.2.0.2/32.",
-      "required": true
+      "required": true,
+      "description": "The tunnel address from the provider's config (Address), such as 10.2.0.2/32."
     },
     {
       "name": "VPN_DNS",
       "kind": "env",
-      "description": "The DNS server inside the tunnel (DNS in the provider's config), such as 10.2.0.1.",
-      "required": true
+      "required": true,
+      "description": "The DNS server inside the tunnel (DNS in the provider's config), such as 10.2.0.1."
     },
-    {
-      "name": "VPN_PEER_PUBLIC_KEY",
-      "kind": "env",
-      "description": "The server's public key (PublicKey under [Peer]).",
-      "required": true
-    },
+    { "name": "VPN_PEER_PUBLIC_KEY", "kind": "env", "required": true, "description": "The server's public key (PublicKey under [Peer])." },
     {
       "name": "VPN_ENDPOINT",
       "kind": "env",
-      "description": "The server's address and port (Endpoint under [Peer]), such as 203.0.113.7:51820.",
-      "required": true
+      "required": true,
+      "description": "The server's address and port (Endpoint under [Peer]), such as 203.0.113.7:51820."
     },
     {
       "name": "VPN_NATPMP_GATEWAY",
       "kind": "env",
-      "description": "For a provider with NAT-PMP port forwarding (ProtonVPN: 10.2.0.1): the gateway to ask. The forwarded port goes to the client in VPN_PORT_CLIENT. Unset: no port forwarding.",
-      "required": false
+      "description": "For a provider with NAT-PMP port forwarding (ProtonVPN: 10.2.0.1): the gateway to ask. The forwarded port goes to the client in VPN_PORT_CLIENT. Unset: no port forwarding."
     },
     {
       "name": "VPN_PORT_CLIENT",
       "kind": "env",
-      "description": "The client the forwarded port goes to: qbittorrent, transmission or deluge. Unset: qbittorrent.",
-      "required": false
+      "description": "The client the forwarded port goes to: qbittorrent, transmission or deluge. Unset: qbittorrent."
     },
     {
       "name": "QUI_SESSION_SECRET",
       "kind": "secret",
-      "description": "Signs qui's sessions. Unset: the stack makes one at the first start and keeps it.",
-      "required": false
+      "description": "Signs qui's sessions. Unset: the stack makes one at the first start and keeps it."
     }
   ],
   "backup": {
@@ -80,83 +79,16 @@
       {
         "label": "qBittorrent settings and torrents",
         "path": "/var/lib/qbittorrent",
-        "exclude": [
-          {
-            "pattern": "/qBittorrent/cache/**",
-            "reason": "Temporary files."
-          }
-        ]
+        "exclude": [{ "pattern": "/qBittorrent/cache/**", "reason": "Temporary files." }]
       },
       {
         "label": "qui settings",
         "path": "/var/lib/qui",
-        "exclude": [
-          {
-            "pattern": "/tracker-icons/**",
-            "reason": "Tracker icons. They download again."
-          }
-        ]
+        "exclude": [{ "pattern": "/tracker-icons/**", "reason": "Tracker icons. They download again." }]
       },
-      {
-        "label": "qui session secret",
-        "path": "/var/lib/qui-secret"
-      },
-      {
-        "label": "Transmission settings and torrents",
-        "path": "/var/lib/transmission"
-      },
-      {
-        "label": "Deluge settings and torrents",
-        "path": "/var/lib/deluge"
-      }
+      { "label": "qui session secret", "path": "/var/lib/qui-secret" },
+      { "label": "Transmission settings and torrents", "path": "/var/lib/transmission" },
+      { "label": "Deluge settings and torrents", "path": "/var/lib/deluge" }
     ]
-  },
-  "health": {
-    "units": [
-      "vpn.service",
-      "qbittorrent.service",
-      "qui.service",
-      "transmission.service",
-      "deluged.service",
-      "delugeweb.service"
-    ]
-  },
-  "services": [
-    {
-      "unit": "vpn.service",
-      "label": "VPN",
-      "icon": "wireguard",
-      "required": true
-    },
-    {
-      "unit": "qbittorrent.service",
-      "label": "qBittorrent",
-      "icon": "qbittorrent",
-      "package": "config.services.qbittorrent.package"
-    },
-    {
-      "unit": "qui.service",
-      "label": "qui",
-      "icon": "qui",
-      "package": "config.services.qui.package",
-      "needs": [
-        "qbittorrent.service"
-      ]
-    },
-    {
-      "unit": "transmission.service",
-      "label": "Transmission",
-      "icon": "transmission",
-      "package": "config.services.transmission.package"
-    },
-    {
-      "unit": "deluged.service",
-      "label": "Deluge",
-      "icon": "deluge",
-      "package": "config.services.deluge.package",
-      "units": [
-        "delugeweb.service"
-      ]
-    }
-  ]
+  }
 }
