@@ -91,9 +91,14 @@ it.
 
 ## Moving qBittorrent from stack-arr
 
-stack-arr runs qBittorrent, qui and the VPN itself until they are taken out
-of it. Moving them here keeps your torrents, qui's settings and the download
-folder. Downloads stop from step 2 until step 7.
+Versions of stack-arr before `b5aa170` ran qBittorrent, qui and the VPN
+themselves. Moving them here keeps your torrents, qui's settings and the
+download folder. Downloads stop from step 2 until step 7.
+
+To start with an empty qBittorrent instead, skip steps 4 to 6 except the
+download folder's `chgrp` and `chmod`. Torrents left in the old
+qBittorrent are then gone from Sonarr's and Radarr's queue, and their files
+stay in the folder.
 
 1. Note the download-client settings in Sonarr and Radarr: qBittorrent at
    `10.200.0.2`, port 8080.
