@@ -1,5 +1,5 @@
 {
-  "version": 13,
+  "version": 14,
   "name": "torrent",
   "nixpkgs": "nixos-unstable",
   "icon": "qbittorrent",
@@ -124,31 +124,39 @@
   "services": [
     {
       "unit": "vpn.service",
-      "icon": "wireguard"
+      "label": "VPN",
+      "icon": "wireguard",
+      "required": true
     },
     {
       "unit": "qbittorrent.service",
+      "label": "qBittorrent",
       "icon": "qbittorrent",
       "package": "config.services.qbittorrent.package"
     },
     {
       "unit": "qui.service",
+      "label": "qui",
       "icon": "qui",
-      "package": "config.services.qui.package"
+      "package": "config.services.qui.package",
+      "needs": [
+        "qbittorrent.service"
+      ]
     },
     {
       "unit": "transmission.service",
+      "label": "Transmission",
       "icon": "transmission",
       "package": "config.services.transmission.package"
     },
     {
       "unit": "deluged.service",
+      "label": "Deluge",
       "icon": "deluge",
-      "package": "config.services.deluge.package"
-    },
-    {
-      "unit": "delugeweb.service",
-      "icon": "deluge"
+      "package": "config.services.deluge.package",
+      "units": [
+        "delugeweb.service"
+      ]
     }
   ]
 }

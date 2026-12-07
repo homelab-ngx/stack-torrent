@@ -184,7 +184,7 @@ An update is kept when all of this holds, and rolled back when it does not.
 - `deluged.service` is active.
 - `delugeweb.service` is active.
 
-Manifest version 13, built with nixpkgs `nixos-unstable`. Runs on [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
+Manifest version 14, built with nixpkgs `nixos-unstable`. Runs on [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
 
 <!-- manifest:end -->
 
