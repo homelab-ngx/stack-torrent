@@ -1,17 +1,46 @@
 {
   "$schema": "https://homelab-ngx.com/schema/stack-1.json",
-  "version": "1.0",
+  "version": "1.1",
   "name": "torrent",
+  "description": "BitTorrent clients (qBittorrent, Transmission and Deluge) behind a WireGuard VPN.",
   "nixpkgs": "nixos-unstable",
   "icon": "qbittorrent",
   "services": [
-    { "unit": "vpn.service", "label": "VPN", "icon": "wireguard", "required": true },
-    { "unit": "qbittorrent.service", "label": "qBittorrent", "package": "config.services.qbittorrent.package" },
-    { "unit": "qui.service", "label": "qui", "package": "config.services.qui.package", "needs": ["qbittorrent.service"] },
-    { "unit": "transmission.service", "label": "Transmission", "package": "config.services.transmission.package" },
+    {
+      "unit": "vpn.service",
+      "label": "VPN",
+      "description": "WireGuard VPN tunnel that carries the BitTorrent clients' traffic.",
+      "upstream": "https://www.wireguard.com",
+      "icon": "wireguard",
+      "required": true
+    },
+    {
+      "unit": "qbittorrent.service",
+      "label": "qBittorrent",
+      "description": "Open-source BitTorrent client built on libtorrent.",
+      "upstream": "https://www.qbittorrent.org",
+      "package": "config.services.qbittorrent.package"
+    },
+    {
+      "unit": "qui.service",
+      "label": "qui",
+      "description": "Web UI for qBittorrent with multi-instance management, automation and cross-seeding.",
+      "upstream": "https://getqui.com",
+      "package": "config.services.qui.package",
+      "needs": ["qbittorrent.service"]
+    },
+    {
+      "unit": "transmission.service",
+      "label": "Transmission",
+      "description": "BitTorrent client with a web interface.",
+      "upstream": "https://transmissionbt.com",
+      "package": "config.services.transmission.package"
+    },
     {
       "unit": "deluged.service",
       "label": "Deluge",
+      "description": "BitTorrent client with a daemon and web interface.",
+      "upstream": "https://deluge-torrent.org",
       "icon": "deluge",
       "package": "config.services.deluge.package",
       "with": ["delugeweb.service"]
