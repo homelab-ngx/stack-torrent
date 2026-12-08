@@ -138,6 +138,16 @@ in its own group, which Sonarr and Radarr in another stack can't hardlink.
 <!-- manifest:start -->
 <!-- Made from homelab-stack.json. Change the manifest, not these lines. -->
 
+BitTorrent clients (qBittorrent, Transmission and Deluge) behind a WireGuard VPN.
+
+## Services
+
+- [VPN](https://www.wireguard.com) (`vpn.service`): WireGuard VPN tunnel that carries the BitTorrent clients' traffic.
+- [qBittorrent](https://www.qbittorrent.org) (`qbittorrent.service`): Open-source BitTorrent client built on libtorrent.
+- [qui](https://getqui.com) (`qui.service`): Web UI for qBittorrent with multi-instance management, automation and cross-seeding.
+- [Transmission](https://transmissionbt.com) (`transmission.service`): BitTorrent client with a web interface.
+- [Deluge](https://deluge-torrent.org) (`deluged.service`): BitTorrent client with a daemon and web interface.
+
 ## Grants
 
 You approve each of these before the stack starts.
@@ -184,7 +194,7 @@ An update is kept when all of this holds, and rolled back when it does not.
 - `deluged.service` is active.
 - `delugeweb.service` is active.
 
-Manifest version 1.0, built with nixpkgs `nixos-unstable`. Runs on [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
+Manifest version 1.1, built with nixpkgs `nixos-unstable`. Runs on [homelab-ngx](https://github.com/homelab-ngx/homelab-ngx).
 
 <!-- manifest:end -->
 
